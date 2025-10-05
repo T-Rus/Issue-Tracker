@@ -6,9 +6,15 @@ const expect      = require('chai').expect;
 const cors        = require('cors');
 require('dotenv').config();
 
+
 const apiRoutes         = require('./routes/api.js');
 const fccTestingRoutes  = require('./routes/fcctesting.js');
 const runner            = require('./test-runner');
+
+//For interaction with database
+const mongoose = require('mongoose');
+const myDB = require('./connection');
+
 
 let app = express();
 
@@ -36,8 +42,39 @@ app.route('/')
 //For FCC testing purposes
 fccTestingRoutes(app);
 
+  
+
+// Confirming method request
+/* app.use((req, res, next) => {
+  console.log("Incoming:", req.method, req.url);
+  next();
+});
+*/
+
+//Connecting to DataBase
+myDB();
+
+//Creating mongoose Model
+let Issue;
+
+let issueSchema = new mongoose.Schema({
+    project_name: String,
+    issue_title: String,
+    issue_text: String,
+    created_on: String,
+    updated_on: String,
+    created_by: String,
+    assigned_to: String,
+    open: Boolean,
+    status_text: String
+});
+
+Issue = mongoose.model('Issue', issueSchema);
+
 //Routing for API 
-apiRoutes(app);  
+apiRoutes(app, Issue);
+
+
     
 //404 Not Found Middleware
 app.use(function(req, res, next) {
